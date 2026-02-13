@@ -41,6 +41,16 @@ class RemoteUserDatabase(ClientStub, UserDatabase):
 
     def check_password(self, credentials: Credentials) -> bool:
         return self.rpc('check_password', credentials)
+    
+class RemoteAuthenticationService(ClientStub, AuthenticationService):
+    def __init__(self, server_address):
+        super().__init__(server_address)
+
+    def authenticate(self, credentials: Credentials) -> Token:
+        return self.rpc('authenticate', credentials)
+    
+    def validate_token(self, token) -> bool:
+        return self.rpc('validate_token', token)
 
 
 if __name__ == '__main__':
@@ -49,6 +59,7 @@ if __name__ == '__main__':
 
 
     user_db = RemoteUserDatabase(address(sys.argv[1]))
+    auth_service = RemoteAuthenticationService(address(sys.argv[1]))
 
     # Trying to get a user that does not exist should raise a KeyError
     try:
@@ -75,3 +86,9 @@ if __name__ == '__main__':
 
     # Checking credentials should fail if the password is wrong
     assert user_db.check_password(gc_credentials_wrong) == False
+
+    # Authenticating with correct credentials should return a token
+    token = auth_service.authenticate(gc_credentials_ok[0])
+    assert isinstance(token, Token)
+    assert token.expiration > datetime.now()
+    assert token.user == gc_user.copy(password=None)
