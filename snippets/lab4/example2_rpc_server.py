@@ -38,18 +38,6 @@ class ServerStub(Server):
                 print('[%s:%d] Close connection' % connection.remote_address)
     
     def __handle_request(self, request):
-        # try:
-        #     method = getattr(self.__user_db, request.name)
-        #     result = method(*request.args)
-        #     error = None
-        # except Exception:
-        #     try:                
-        #         method = getattr(self.__auth_service, request.name)
-        #         result = method(*request.args)
-        #         error = None
-        #     except Exception as ex:
-        #         result = None
-        #         error = " ".join(ex.args)
         try:
             if hasattr(self.__user_db, request.name):
                 method = getattr(self.__user_db, request.name)
